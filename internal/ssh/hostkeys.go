@@ -5,7 +5,8 @@
 // them in hostkeys/<id>.key and they move on first use). The same key is
 // bind-mounted into the
 // container as /run/secrets/dcx/ssh_host_ed25519_key so the agent presents
-// a stable fingerprint across container recreation.
+// a stable fingerprint across container recreation and `dcx down`; only
+// `dcx clean` removes it.
 package ssh
 
 import (
@@ -111,22 +112,6 @@ func EnsureHostKey(workspaceID string) (path string, signer gossh.Signer, err er
 		return "", nil, fmt.Errorf("parse generated key: %w", err)
 	}
 	return path, signer, nil
-}
-
-// RemoveHostKey deletes the workspace's host key (on `dcx down`), so keys of
-// removed environments do not accumulate.
-func RemoveHostKey(workspaceID string) error {
-	if workspaceID == "" {
-		return nil
-	}
-	path, err := HostKeyPath(workspaceID)
-	if err != nil {
-		return err
-	}
-	if err := os.Remove(path); err != nil && !os.IsNotExist(err) {
-		return err
-	}
-	return nil
 }
 
 // Fingerprint returns the SHA256 fingerprint of the signer's public key, in

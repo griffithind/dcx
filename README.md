@@ -65,7 +65,7 @@ in repositories you trust, and read those fields first in an unfamiliar one
 | Command | Description |
 |---------|-------------|
 | `dcx up` | Create or start the devcontainer. `--recreate`, `--rebuild` (rebuild images), `--pull` (re-pull the base image and re-fetch features; with `--recreate` for an existing container), `--hosts` (see [SSH access](#ssh-access)) |
-| `dcx down` | Remove the containers, the SSH host entry and the host key. `--volumes`, `--remove-orphans` |
+| `dcx down` | Remove the containers and the SSH host entry; the host key is kept until `dcx clean`. `--volumes`, `--remove-orphans` |
 | `dcx stop` | Stop the containers. `-f`/`--force` ignores `shutdownAction: "none"` |
 | `dcx restart` | Stop, then `up` (which recreates if the config changed). `-f`/`--force`, `--rebuild` |
 | `dcx ssh [-- cmd]` | Shell or command over OpenSSH, the same session as `ssh <host>` |

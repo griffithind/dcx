@@ -327,8 +327,28 @@ func TestUpPointsAtAContainerFromThePreviousIDScheme(t *testing.T) {
 	assert.Len(t, h.engine.CallsTo("CreateContainer"), 1, "a new environment is created for the config's own ID")
 }
 
-// down waits for a running up (F15) instead of removing the container and
-// host key under it.
+// down keeps the workspace's SSH host key, so clients that pinned it still
+// recognise the environment the next up creates.
+func TestDownKeepsTheHostKey(t *testing.T) {
+	h := newUpHarness(t, upTestConfig)
+	require.NoError(t, h.up(UpOptions{}))
+	svc := NewDevContainerService(h.engine, report.Discard, h.workspace, "", false)
+	id := svc.Identity().WorkspaceID
+	_, before, err := dcxssh.LoadHostKey(id)
+	require.NoError(t, err)
+
+	require.NoError(t, svc.Down(context.Background(), DownOptions{}))
+	assert.Empty(t, h.containers())
+
+	require.NoError(t, h.up(UpOptions{}))
+	assert.Len(t, h.engine.CallsTo("CreateContainer"), 2, "up created a new container")
+	_, after, err := dcxssh.LoadHostKey(id)
+	require.NoError(t, err)
+	assert.Equal(t, dcxssh.Fingerprint(before), dcxssh.Fingerprint(after))
+}
+
+// down waits for a running up (F15) instead of removing the container
+// under it.
 func TestDownWaitsForTheWorkspaceLock(t *testing.T) {
 	h := newUpHarness(t, upTestConfig)
 	require.NoError(t, h.up(UpOptions{}))

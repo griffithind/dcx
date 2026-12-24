@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- `dcx down` keeps the workspace's SSH host key, so the next `dcx up` has the
+  same one and clients that saved it don't warn. `dcx clean` removes it.
+
 ## 0.8.2 (2026-11-26)
 
 - `dcx shell` is an alias of `dcx ssh` again.

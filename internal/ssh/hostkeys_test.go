@@ -133,12 +133,6 @@ func TestLoadHostKeyNeverCreates(t *testing.T) {
 	if err != nil || signer == nil || loaded != created {
 		t.Fatalf("LoadHostKey after EnsureHostKey: %v", err)
 	}
-	if err := RemoveHostKey("wk_missing"); err != nil {
-		t.Fatal(err)
-	}
-	if _, _, err := LoadHostKey("wk_missing"); !errors.Is(err, ErrNoHostKey) {
-		t.Errorf("key still present after RemoveHostKey: %v", err)
-	}
 }
 
 // The host key lives in the workspace's folder; one an older dcx kept in

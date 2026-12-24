@@ -358,9 +358,8 @@ func explainPortConflict(err error, sshPort int) error {
 // DownOptions contains options for tearing down a devcontainer.
 type DownOptions = container.DownOptions
 
-// Down removes the workspace's environment and its SSH host key, under the
-// workspace lock (so it cannot pull the container out from under a running
-// up).
+// Down removes the workspace's environment, under the workspace lock (so it
+// cannot pull the container out from under a running up).
 func (s *DevContainerService) Down(ctx context.Context, opts DownOptions) error {
 	ids := s.Identity()
 	unlock, err := s.lockWorkspace(ctx, ids.WorkspaceID)
@@ -371,13 +370,8 @@ func (s *DevContainerService) Down(ctx context.Context, opts DownOptions) error 
 	if err := s.DownWithIDs(ctx, ids.ResourceName, ids.WorkspaceID, opts); err != nil {
 		return err
 	}
-	// A user-requested down retires the workspace's SSH host key too (a
-	// recreate inside Up keeps it, so editors' pins stay valid).
-	if err := dcxssh.RemoveHostKey(ids.WorkspaceID); err != nil {
-		s.report.Warnf("Failed to remove SSH host key: %v", err)
-	}
-	// The folder keeps only the lock, which is held now; `dcx clean`
-	// removes it.
+	// The folder keeps the lock, which is held now, and the SSH host key,
+	// so clients' pins stay valid after the next up; `dcx clean` removes it.
 	if path, err := dcxhome.WorkspacePath(ids.WorkspaceID, dcxhome.RecordFile); err == nil {
 		_ = os.Remove(path)
 	}
@@ -432,7 +426,7 @@ func (s *DevContainerService) DownWithIDs(ctx context.Context, projectName, work
 	}
 
 	// Clean up SSH config entry and the per-workspace known_hosts pin so a
-	// subsequent `dcx up` with a different host key doesn't produce a
+	// subsequent `dcx up` with a different host key (after `dcx clean`) doesn't produce a
 	// "REMOTE HOST IDENTIFICATION HAS CHANGED" scare.
 	if containerInfo != nil {
 		_ = hostconfig.RemoveSSHConfig(containerInfo.Name)
