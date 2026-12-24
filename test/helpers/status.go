@@ -93,7 +93,7 @@ func Isolate() (cleanup func(), err error) {
 	if err != nil {
 		return nil, err
 	}
-	home, err := os.MkdirTemp("", "dcx-e2e-home-")
+	home, err := os.MkdirTemp(tempRoot(), "dcx-e2e-home-")
 	if err != nil {
 		_ = os.RemoveAll(sshDir)
 		return nil, err

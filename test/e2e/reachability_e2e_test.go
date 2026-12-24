@@ -25,6 +25,7 @@ func sshEcho(t *testing.T, workspace, marker string) {
 func TestHostNetworkE2E(t *testing.T) {
 	t.Parallel()
 	helpers.RequireDockerAvailable(t)
+	helpers.RequireReachableHostNetwork(t)
 
 	devcontainerJSON := fmt.Sprintf(`{
 		"name": %q,

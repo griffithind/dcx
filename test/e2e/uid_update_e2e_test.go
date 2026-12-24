@@ -5,7 +5,6 @@ package e2e
 import (
 	"os"
 	"runtime"
-	"strconv"
 	"strings"
 	"testing"
 
@@ -14,7 +13,8 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-// TestUIDUpdateE2E tests that the user UID is updated to match the host UID.
+// TestUIDUpdateE2E tests that the user's UID is updated to match the host's
+// on Linux, and left alone elsewhere.
 func TestUIDUpdateE2E(t *testing.T) {
 	// Skip on Windows - UID update not supported
 	if runtime.GOOS == "windows" {
@@ -30,21 +30,22 @@ func TestUIDUpdateE2E(t *testing.T) {
 		t.Skip("Skipping UID update test when running as root")
 	}
 
-	// node:20-alpine's node user has UID 1000; dcx updates it to the host's.
+	// node:20-alpine's node user has UID 1000; on Linux dcx updates it to the
+	// host's.
 	env := nodeEnv(t)
 	workspace := env.Dir
 	assert.Contains(t, env.UpOutput, "Devcontainer started successfully")
 
 	// Check the user's UID inside the container
-	t.Run("uid_matches_host", func(t *testing.T) {
+	t.Run("session_uid", func(t *testing.T) {
 		stdout, _, err := helpers.RunDCXInDir(t, workspace, "ssh", "--", "id", "-u")
 		require.NoError(t, err, "failed to get UID inside container")
 
 		containerUID := strings.TrimSpace(stdout)
-		expectedUID := strconv.Itoa(hostUID)
+		expectedUID := helpers.SessionUID(1000)
 
 		assert.Equal(t, expectedUID, containerUID,
-			"Container user UID (%s) should match host UID (%s)", containerUID, expectedUID)
+			"container user UID (host UID %d)", hostUID)
 	})
 
 	// Verify the user can access workspace files without permission issues

@@ -7,7 +7,6 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
-	"strconv"
 	"strings"
 	"testing"
 
@@ -31,9 +30,9 @@ func recordingFeature(name, metadata, record string) map[string]string {
 // image's user when there is no containerUser (F3), a feature's
 // containerEnv is set before its install.sh runs (F4), and its options
 // reach only its own install.sh (F5); installsAfter orders first and
-// second. With no remoteUser, the image's USER gets the UID update (M2),
-// sessions run as it by name with its home (M13), and the container's SHELL
-// is the session shell (M4).
+// second. With no remoteUser, the image's USER gets the UID update (M2; on
+// Linux), sessions run as it by name with its home (M13), and the
+// container's SHELL is the session shell (M4).
 func TestFeatureInstallEnvironmentE2E(t *testing.T) {
 	t.Parallel()
 	helpers.RequireDockerAvailable(t)
@@ -75,5 +74,5 @@ func TestFeatureInstallEnvironmentE2E(t *testing.T) {
 
 	stdout, stderr, err = helpers.RunDCXInDir(t, ws, "ssh", "--", "sh", "-c", "id -u; echo $USER; echo $HOME; echo $SHELL")
 	require.NoError(t, err, "stdout=%s stderr=%s", stdout, stderr)
-	assert.Equal(t, []string{strconv.Itoa(os.Getuid()), "app", "/home/app", "/bin/ash"}, strings.Fields(stdout))
+	assert.Equal(t, []string{helpers.SessionUID(4321), "app", "/home/app", "/bin/ash"}, strings.Fields(stdout))
 }

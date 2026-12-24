@@ -7,7 +7,6 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
-	"strconv"
 	"strings"
 	"testing"
 
@@ -130,7 +129,7 @@ func TestFeaturesUIDAndLocalFeatureEditsE2E(t *testing.T) {
 		require.NoError(t, os.WriteFile(filepath.Join(feat, "install.sh"), []byte("#!/bin/sh\necho "+v+" > /marker\necho \"$GREETING\" > /greeting\n"), 0o755))
 	}
 	writeInstall("v1")
-	want := strconv.Itoa(hostUID)
+	want := helpers.SessionUID(4321)
 
 	helpers.RunDCXInDirSuccess(t, ws, "up")
 	assert.Equal(t, want, dcxExec(t, ws, "id", "-u", "dev"))
